@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f7">
+  <title>Equilibrium — Virtual Titration Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">e.</span><span>equilibrium<small>VIRTUAL LAB</small></span></a>
+      <div class="header-tools"><button id="themeToggle" class="utility-button" type="button" aria-label="Switch to dark mode" title="Toggle dark mode">◐</button><div class="language-control"><button id="languageToggle" class="utility-button globe-button" type="button" aria-label="Change language" aria-expanded="false">🌐 <span id="languageLabel">EN</span></button><div id="languageMenu" class="language-menu"><button type="button" data-language="en">English</button><button type="button" data-language="ro">Română</button><button type="button" data-language="ru">Русский</button></div></div><span class="workspace"><i></i> <span data-i18n="workspace">Experiment workspace</span></span></div>
+    </header>
+    <main>
+      <div class="page-heading"><div><p class="eyebrow" data-i18n="eyebrow">CHEMISTRY / ACID–BASE</p><h1 data-i18n="title">Titration lab</h1><p class="subtitle" data-i18n="subtitle">Add titrant drop by drop and watch the equilibrium shift.</p></div><span class="temperature">25 °C <span>·</span> Kw 1 × 10⁻¹⁴</span></div>
+      <div class="lab-layout">
+        <section class="card settings" aria-labelledby="setup-title">
+          <div class="card-heading"><h2 id="setup-title" data-i18n="setup">Experiment setup</h2><span class="step">01 / 03</span></div>
+          <div class="field"><label data-i18n="acidSample">Acid sample</label><div class="segmented"><button id="hclBtn" class="active" type="button" aria-pressed="true" data-i18n="hydrochloric">Hydrochloric</button><button id="acetBtn" type="button" aria-pressed="false" data-i18n="acetic">Acetic acid</button></div></div>
+          <div class="field-grid"><div class="field"><label for="acidC" data-i18n="concentration">Concentration</label><div class="input-unit"><input id="acidC" type="number" min="0.001" max="10" step="0.01" value="0.10"><span>mol/L</span></div></div><div class="field"><label for="acidV" data-i18n="volume">Volume</label><div class="input-unit"><input id="acidV" type="number" min="1" max="1000" step="1" value="25"><span>mL</span></div></div></div>
+          <div class="field"><label for="baseC" data-i18n="baseConcentration">NaOH concentration</label><div class="input-unit"><input id="baseC" type="number" min="0.001" max="10" step="0.01" value="0.10"><span>mol/L</span></div></div>
+          <div class="field"><label for="indicator" data-i18n="indicator">Indicator</label><select id="indicator"><option value="phen">Phenolphthalein</option><option value="methyl">Methyl orange</option><option value="bromo">Bromothymol blue</option></select></div>
+          <div class="rule"></div><div class="challenge-row"><div><b data-i18n="unknown">Unknown sample challenge</b><small>Random concentration · find the value</small></div><button id="unknownToggle" class="switch" type="button" role="switch" aria-checked="false" aria-label="Unknown sample challenge"></button></div>
+          <div class="unknown-box" id="unknownBox"><b>Find the hidden concentration</b><p>Titrate to the endpoint, calculate the acid concentration, then check your answer.</p><div class="answer-row"><input id="answerC" type="number" min="0" step="0.001" placeholder="Your result"><span>mol/L</span><button id="checkAnswer" type="button">Check</button></div><span id="unknownResult"></span><div class="daily-row"><span>Sample of the day</span><button id="dailySample" type="button">Load today's sample</button></div><button id="copyScore" class="copy-score" type="button">Copy score</button></div>
+          <div class="rule"></div><div class="challenge-row"><div><b data-i18n="stop">Stop at equivalence</b><small>Hide the curve and find the endpoint</small></div><button id="stopToggle" class="switch" type="button" role="switch" aria-checked="false" aria-label="Stop at equivalence challenge"></button></div>
+          <div class="stop-box" id="stopBox"><p>Use the indicator color to decide when the acid is neutralized.</p><button id="finishRun" type="button">Stop and reveal curve</button><div id="runResult"></div><button id="retryRun" type="button" hidden>Try again</button><button id="exitRun" type="button" hidden>Exit challenge</button><label class="sound-setting"><input id="soundToggle" type="checkbox"> Drop sound</label></div>
+          <button id="reset" class="reset-button" type="button">Reset experiment <span aria-hidden="true">↻</span></button>
+        </section>
+
+        <section class="card apparatus-card" aria-labelledby="apparatus-title">
+          <div class="card-heading"><h2 id="apparatus-title" data-i18n="apparatus">Live apparatus</h2><span class="live-badge"><i></i> LIVE</span></div>
+          <div class="bench">
+            <div class="apparatus" aria-label="Burette above an Erlenmeyer flask">
+              <div class="stand" aria-hidden="true"></div><div class="clamp" aria-hidden="true"></div><div class="stand-base" aria-hidden="true"></div>
+              <div class="burette" aria-hidden="true"><div class="burette-liquid" id="buretLiquid"></div><div class="burette-marks"></div></div><div class="burette-scale-labels" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span></div><span class="burette-units" aria-hidden="true">mL</span>
+              <div class="tap" aria-hidden="true"><i></i></div><div class="tip" aria-hidden="true"></div><div class="drop" id="drop" aria-hidden="true"></div>
+              <div class="beaker-wrap"><div class="beaker-liquid" id="beakerLiquid"><i class="liquid-surface"></i><i class="pink-spot" id="pinkSpot"></i></div><svg class="beaker" id="beakerViewTrigger" viewBox="0 0 220 190" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Open top-down view of the liquid"><path d="M82 12h56M91 13v56L28 166c-5 8 0 15 10 15h144c10 0 15-7 10-15L129 69V13"/><path class="rim" d="M79 12h62"/><path class="fill-line" id="fillLine" d="M54 143c34 4 77 4 112 0"/></svg><button id="shake" class="shake-button" type="button" title="Shake flask">Shake</button><span class="view-hint">click glass · top view</span></div>
+              <span class="titrant-label">NaOH titrant</span>
+            </div>
+          </div>
+          <div class="measurement-row"><div><span class="measure-label" data-i18n="solutionPh">SOLUTION pH</span><strong id="ph">1.00</strong><span class="state" id="state">Strongly acidic</span></div><div class="volume-readout"><span class="measure-label" data-i18n="titrantAdded">TITRANT ADDED</span><strong id="volLabel">0.00 <small>mL</small></strong></div></div>
+          <div class="ph-reference" aria-label="pH scale from 0 to 14: acidic below 7, neutral at 7, basic above 7"><div class="ph-reference-title"><span>pH SCALE</span><b>0–14</b></div><div class="ph-reference-bar"><i id="phMarker" aria-hidden="true"></i></div><div class="ph-reference-labels"><span><b>0–6</b> acidic</span><span><b>7</b> neutral</span><span><b>8–14</b> basic</span></div></div>
+          <div class="slider-area"><div class="slider-top"><label for="volume">NaOH added</label><span id="equivHint">Equivalence 25.00 mL</span></div><input id="volume" type="range" min="0" max="50" value="0" step="0.01" aria-label="Volume of sodium hydroxide added"><div class="slider-bottom"><span>0 mL</span><div class="fine-controls"><button id="minusDrop" type="button" aria-label="Subtract 0.05 milliliters">− 1 drop</button><button id="plusDrop" type="button">+ 1 drop</button><button id="plusMl" type="button">+ 1 mL</button></div><span id="rangeMax">50 mL</span></div></div>
+          <div class="what-now"><div class="what-heading"><b data-i18n="happenings">What's happening now</b><span id="chemState">Initial acid</span></div><p id="chemText">Acid is in excess. Sodium hydroxide neutralizes it as it enters the flask.</p><code id="chemEquation">H⁺ + OH⁻ → H₂O</code><small id="chemValues">Acid excess: 2.500 mmol</small></div>
+        </section>
+
+        <section class="card graph-card" id="graphCard" aria-labelledby="graph-title">
+          <div class="card-heading"><h2 id="graph-title" data-i18n="curve">Titration curve</h2><span class="graph-legend"><i></i> pH</span></div>
+          <p class="challenge-hint" id="challengeHint">Graph hidden during endpoint challenge. Use the indicator to judge the endpoint. <button id="showCurve" type="button">Exit challenge and show graph</button></p>
+          <div class="chart-wrap"><canvas id="chart" aria-label="pH plotted against sodium hydroxide volume"></canvas></div>
+          <div class="indicator-summary"><span class="color-dot" id="colorchip"></span><div><b id="indicatorName">Phenolphthalein</b><small id="indicatorRange">Transition pH 8.2–10.0</small></div><span class="indicator-status" id="indicatorStatus">Below transition</span></div>
+          <div class="transition-key"><i></i> Indicator transition range</div>
+          <div class="stats"><div><span>Equivalence volume</span><b id="eq">25.00 mL</b></div><div><span>Acid in flask</span><b id="moles">2.500 mmol</b></div><div><span>Ka</span><b id="ka">—</b></div></div>
+          <p class="graph-note">The shaded band marks the selected indicator’s transition range.</p>
+        </section>
+      </div>
+    </main>
+    <footer>Equilibrium <span>·</span> Virtual chemistry workspace</footer>
+  </div>
+  <div id="topView" class="top-view" hidden>
+    <div class="top-view-backdrop" data-close-top></div>
+    <section class="top-view-panel" role="dialog" aria-modal="true" aria-labelledby="topViewTitle">
+      <button id="closeTopView" class="top-view-close" type="button" aria-label="Close top view">×</button>
+      <p class="eyebrow">OPTICAL ANALYSIS / 02</p><h2 id="topViewTitle">Top-down solution view</h2><p class="top-view-subtitle">Indicator color at the current titration volume</p>
+      <div class="topdown-vessel"><div id="topdownLiquid" class="topdown-liquid"></div><span class="topdown-gloss"></span></div>
+      <div class="top-view-readout"><span><small>pH</small><b id="topViewPh">1.00</b></span><span><small>VOLUME</small><b id="topViewVolume">0.00 mL</b></span><span><small>INDICATOR</small><b id="topViewIndicator">Phenolphthalein</b></span></div>
+    </section>
+  </div>
+</body>
+</html>
